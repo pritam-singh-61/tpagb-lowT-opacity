@@ -1,0 +1,108 @@
+!===============================================================
+! inlist_common
+! Common inlist, reconstructed from the set-up of Huscher et al. (2025, ApJ 993, 16), https://zenodo.org/records/17635255
+!
+! Candidate science model:
+!   M_initial = 3.0 Msun
+!   Z_initial = 0.001
+!
+! Important:
+!   Keep this file minimal.
+!   Do NOT put TPAGB-specific varcontrol/timestep/energy settings here,
+!   because this file is read by every evolutionary stage.
+!===============================================================
+
+
+&star_job
+
+   ! Keep blank unless a setting truly belongs to every phase.
+   ! The stage-specific inlists handle:
+   !   create_pre_main_sequence_model
+   !   load_saved_model
+   !   save_model_filename
+   !   termination conditions
+   !   history/profile output settings
+   
+   
+   change_net = .true.
+   new_net_name = 'agb.net'
+   dump_missing_metals_into_heaviest = .false.
+   
+   initial_zfracs = 3
+   
+   
+
+/
+
+
+&eos
+
+   ! Use MESA defaults unless a specific EOS option is required.
+
+/
+
+
+&kap
+
+   ! Type 2 opacities are needed for composition changes during AGB evolution.
+   ! Zbase must be supplied, otherwise MESA can stop with:
+   ! "must supply Zbase for Type2 opacities"
+
+   use_Type2_opacities = .true.
+   Zbase = <<Z_in>>
+   
+   user_num_kap_lowT_Xs = 10
+      user_kap_lowT_Xs = 0.0, 0.1, 0.2, 0.35, 0.5, 0.7, 0.8, 0.9, 0.95, 1.0
+      user_num_kap_lowT_Zs = 16
+      user_kap_lowT_Zs = 0.0, 1e-05, 3e-05, 1e-04, 0.0003, 0.001, 0.002, 0.004, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1
+      user_num_kap_lowT_Xs_for_this_Z = 10,10,10,10,10,10,10,10,10,10,10,10,9,9,9,8
+      
+      kap_lowT_prefix = 'custom_atop_m<<MASS>>_z<<Z_in>>_a<<MLT>>/lowT_atop'
+
+/
+
+
+&controls
+
+   !------------------------------------------------------------
+   ! Model identity
+   !------------------------------------------------------------
+
+   initial_mass = <<MASS>>
+   initial_z    = <<Z_in>>
+
+   ! Optional helium choice.
+   ! Leave commented for now unless we decide to enforce a Y-Z law.
+   ! If using Y = 0.24 + 2Z, then for Z=0.003:
+   initial_y = <<Y_in>>
+   
+   mixing_length_alpha = <<MLT>>
+   MLT_option = 'Henyey'
+   
+   calculate_Brunt_N2 = .true.
+   
+    cool_wind_full_on_T = 9.99d9
+      hot_wind_full_on_T = 1d10
+      cool_wind_RGB_scheme = 'Reimers'
+      cool_wind_AGB_scheme = 'Blocker'
+      RGB_to_AGB_wind_switch = 1d-4
+      Reimers_scaling_factor = 0.5
+      Blocker_scaling_factor = 0.04
+
+   !------------------------------------------------------------
+   ! Do NOT set these here for production:
+   !
+   ! energy_eqn_option
+   ! max_abs_rel_run_E_err
+   ! varcontrol_target
+   ! mesh_delta_coeff
+   ! time_delta_coeff
+   ! min_allowed_varcontrol_target
+   !
+   ! Reason:
+   ! Each stage already has its own settings. Putting them here can
+   ! accidentally override inlist_GB, inlist_CHeB, inlist_EAGB,
+   ! or inlist_TPAGB.
+   !------------------------------------------------------------
+
+/

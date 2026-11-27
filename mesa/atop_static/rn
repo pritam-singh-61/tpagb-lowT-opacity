@@ -1,0 +1,14 @@
+#!/bin/bash
+
+source "${MESA_DIR}/star/test_suite/test_suite_helpers"
+date "+DATE: %Y-%m-%d%nTIME: %H:%M:%S"
+
+do_one inlist_MS
+do_one inlist_GB
+do_one inlist_CHeB
+do_one inlist_EAGB
+do_one inlist_TPAGB
+
+date "+DATE: %Y-%m-%d%nTIME: %H:%M:%S"
+
+echo 'finished'

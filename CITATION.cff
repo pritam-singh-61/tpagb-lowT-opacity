@@ -1,0 +1,63 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "tpagb-lowT-opacity"
+authors:
+  - family-names: Singh
+    given-names: Pritam
+    affiliation: Wichita State University
+version: "1.0.0"
+date-released: 2026-11-21
+license: MIT
+references:
+  - type: article
+    authors:
+      - {family-names: Rees, given-names: Natalie R.}
+      - {family-names: Izzard, given-names: Robert G.}
+      - {family-names: Karakas, given-names: Amanda I.}
+    title: "Thermal pulses with MESA: resolving the third dredge-up"
+    journal: Monthly Notices of the Royal Astronomical Society
+    volume: 527
+    start: 9643
+    year: 2024
+    doi: 10.1093/mnras/stad3690
+  - type: article
+    authors:
+      - {family-names: Rees, given-names: Natalie R.}
+      - {family-names: Izzard, given-names: Robert G.}
+    title: "Evolving past instabilities on the thermally pulsing-(super)asymptotic giant branch"
+    journal: Monthly Notices of the Royal Astronomical Society
+    volume: 531
+    start: 4033
+    year: 2024
+    doi: 10.1093/mnras/stae1387
+  - type: article
+    authors:
+      - {family-names: Joyce, given-names: Meridith}
+      - {family-names: Molnar, given-names: Laszlo}
+      - {family-names: Cinquegrana, given-names: Giulia}
+      - {family-names: Karakas, given-names: Amanda}
+      - {family-names: Tayar, given-names: Jamie}
+      - {family-names: Tarczay-Nehez, given-names: Dora}
+    title: "Stellar Evolution in Real Time. II. R Hydrae and an Open-Source Grid of >3000 Seismic TP-AGB Models Computed with MESA"
+    journal: The Astrophysical Journal
+    volume: 971
+    start: 186
+    year: 2024
+    doi: 10.3847/1538-4357/ad534a
+  - type: article
+    authors:
+      - {family-names: Huscher, given-names: Ezra}
+      - {family-names: Finlator, given-names: Kristian}
+      - {family-names: Jackiewicz, given-names: Jason}
+    title: "Asymptotic Giant Branch Mass-loss Rates and Metal Yields from Scaled Mixing-length and Mass-loss Parameters"
+    journal: The Astrophysical Journal
+    volume: 993
+    start: 16
+    year: 2025
+    doi: 10.3847/1538-4357/ae0199
+  - type: dataset
+    authors:
+      - {family-names: Huscher, given-names: Ezra}
+    title: "Data for 'AGB Mass-loss Rates and Metal Yields from Scaled Mixing-length and Mass-loss Parameters' in ApJ"
+    year: 2025
+    doi: 10.5281/zenodo.17635255

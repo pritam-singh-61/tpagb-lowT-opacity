@@ -1,0 +1,23 @@
+#!/bin/bash
+
+source "${MESA_DIR}/star/test_suite/test_suite_helpers"
+date "+DATE: %Y-%m-%d%nTIME: %H:%M:%S"
+
+KAP_LINK="${MESA_DIR}/data/kap_data/custom_atop_m<<MASS>>_z<<Z_in>>_a<<MLT>>"
+if [ -e "$KAP_LINK" ] && [ ! -L "$KAP_LINK" ]; then echo "ERROR: $KAP_LINK is a real folder"; exit 1; fi
+ln -sfn "$PWD/custom_opacities" "$KAP_LINK"
+
+#do_one inlist_MS
+#do_one inlist_GB
+#do_one inlist_CHeB
+#do_one inlist_EAGB
+do_one inlist_TPAGB
+
+if [ -f "LOGS/opacity_trigger_active.flag" ]; then
+   update-opacities --config adaptive_opacity.yaml
+   else
+      date "+DATE: %Y-%m-%d%nTIME: %H:%M:%S"
+      echo 'finished'
+fi
+    
+
