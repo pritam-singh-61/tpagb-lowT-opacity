@@ -376,7 +376,7 @@ subroutine calc_c13_pocket_mass(s,c13_eff_pocket,c13_pocket_width)
    integer :: k
    type (star_info), pointer :: s
 
-! Very low mass models (i.e. 0.8M, 1M, etc) crash; and larger then 3M likely won't form C13 pockets; skip C13 routine in these cases 
+! Very low mass models (i.e. 0.8M, 1M, etc) crash; and larger then 3M likely won't form C13 pockets; skip C13 routine in these cases
 ! if (s% initial_mass > 1 .and. s% initial_mass < 3) then
 ! IF NOT STUDYING C13 POCKETS, TURN OFF FOR SIMPLICITY
 if (s% initial_mass > 99) then
@@ -384,7 +384,7 @@ if (s% initial_mass > 99) then
    !carbon 13 pocket mass defintion of Cristallo et al 2011
    c13_eff_pocket = 0
    do k = s%he_core_k, s%co_core_k
-   
+
        ! Adding code here to prevent: Fortran runtime error: Index '0' of dimension 2 of array 's%xa' below lower bound of 1 (Feb 2025)
        if (k >= 1 .and. k <= size(s%xa,2)) then
            c13_eff = s%xa(s%net_iso(ic13), k) - s%xa(s%net_iso(in14), k) * 13 / 14
@@ -397,7 +397,7 @@ if (s% initial_mass > 99) then
        !write(*,*) "in14:", in14, " net_iso(in14):", s%net_iso(in14)
        !write(*,*) "k:", k, " he_core_k:", s%he_core_k, " co_core_k:", s%co_core_k
 
-       if (s%net_iso(ic13) > 0 .and. s%net_iso(in14) > 0) then   
+       if (s%net_iso(ic13) > 0 .and. s%net_iso(in14) > 0) then
            c13_eff = s%xa(s%net_iso(ic13),k) - s%xa(s%net_iso(in14),k)*13/14
        end if
 
@@ -410,7 +410,7 @@ if (s% initial_mass > 99) then
    !carbon 13 pocket mass definition of Battino et al 2016
    c13_pocket_width = 0
    do k = s%he_core_k, s%co_core_k
-       
+
        ! Adding code here to prevent: Fortran runtime error: Index '0' of dimension 2 of array 's%xa' below lower bound of 1 (Feb 2025)
        if (k >= 1 .and. k <= size(s%xa,2)) then
 

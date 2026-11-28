@@ -13,7 +13,7 @@
       ! evol_phase = 5 for TPAGB
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-   subroutine extras_controls(id, ierr) 
+   subroutine extras_controls(id, ierr)
          integer, intent(in) :: id
          integer, intent(out) :: ierr
          type (star_info), pointer :: s
@@ -43,10 +43,10 @@
          s% data_for_extra_history_header_items => data_for_extra_history_header_items
          s% how_many_extra_profile_header_items => how_many_extra_profile_header_items
          s% data_for_extra_profile_header_items => data_for_extra_profile_header_items
-         
+
          evol_phase = s% x_integer_ctrl(2)
          select case(evol_phase)
-         
+
          case(1)
          ! convective penetration
          s% other_adjust_mlt_gradT_fraction => adjust_mlt_gradT_fraction_conv_pen
@@ -59,7 +59,7 @@
  !--------- for double exponential overshoot (s-process) -----------------------
          ! include 'overshoot_dbl_exp/overshoot_dbl_exp_extras_controls.inc'
  !-------------------------------------------------------------------------------
-         
+
          end select
 
 	 ! Optional and switched off here. The two scalings below set alpha_MLT from the metallicity and the Blocker eta
@@ -89,7 +89,7 @@
          ierr = 0
          call star_ptr(id, s, ierr)
          if (ierr /= 0) return
-         
+
          if (s% x_logical_ctrl(3)) then
             ! make sure LOGS/ exists before any file is opened in it
             call execute_command_line('mkdir -p LOGS', wait=.true.)
@@ -105,13 +105,13 @@
                write(unit_file, '(ES24.16)') -1.0d0
                close(unit_file)
                last_compiled_co = -1.0d0
-               
+
                co_history(:) = 0.0d0
                model_history(:) = 0
                age_history(:) = 0.0d0
                history_pointer = 0
                models_in_buffer = 0
-               
+
             else
                last_compiled_co = -1.0d0
                open(newunit=unit_file, file='LOGS/last_compiled_co.txt', status='old', action='read', iostat=ios)
@@ -166,7 +166,7 @@
 !---------------------------------------------------------------------
 
          end select
-         
+
          ! restart: put back the timestep limit that extras_start_step had set (not saved in photos)
          if (restart .and. s% lxtra(lx_max_years_10)) s% max_years_for_timestep = 10
 
@@ -192,7 +192,7 @@
          allocate(etas(10))
          allocate(freq(10))
          allocate(frequencies(2,10))
-         
+
 
 
       end subroutine extras_startup
@@ -201,16 +201,16 @@
       integer function extras_start_step(id)
          integer, intent(in) :: id
          integer :: ierr
-         integer :: k !, nz 
+         integer :: k !, nz
          type (star_info), pointer :: s
          ierr = 0
          call star_ptr(id, s, ierr)
          if (ierr /= 0) return
-         
+
          gyre_has_run = .false.
 
          do k = 1, 10 !50
-            frequencies(1,k) = 0   !! l = 0 ! radial 
+            frequencies(1,k) = 0   !! l = 0 ! radial
             frequencies(2,k) = 0   !! l = 1 ! dipole
             inertias(k) = 0
 
@@ -222,27 +222,27 @@
 
 
         !! a timestep limit could go here; the luminosity band is the first thing to try
-        ! 
+        !
         ! type(mode_t), intent(in) :: md
-    
+
         !! the star data structure is defined in star_data/public/star_data_def.inc of the MESA source
 
         obs_Teff_min = s% x_ctrl(7)
-        obs_Teff_max = s% x_ctrl(8) 
+        obs_Teff_max = s% x_ctrl(8)
         obs_L_min = s% x_ctrl(9)
         obs_L_max = s% x_ctrl(10)
 
         if (  (s% Teff >= obs_Teff_min) .and. &
               (s% Teff <= obs_Teff_max) .and. &
-              (s% L( s% nz ) >= obs_L_min) .and. & 
+              (s% L( s% nz ) >= obs_L_min) .and. &
               (s% L( s% nz) <= obs_L_max) ) then
-            
+
             write(*,*) 'model within the observational bounds; reducing timestep to 10 years...'
             s%max_years_for_timestep = 10
             s% lxtra(lx_max_years_10) = .true.
         endif
 
-         
+
          extras_start_step = 0
 
          select case(evol_phase)
@@ -255,7 +255,7 @@
                s% use_gold2_tolerances = .false.
                s% varcontrol_target = 1d-3
             end if
-            
+
          case(4)
             ! relax timestep controls to get through carbon burning
                if (s%co_core_mass>1.0) then
@@ -317,12 +317,12 @@
           endif
 
          endif
-         
-         
+
+
          if (s% x_logical_ctrl(1)) then
             call run_gyre(id, ierr)
          endif
-         
+
 
          ! if you want to check multiple conditions, it can be useful
          ! to set a different termination code depending on which
@@ -344,7 +344,7 @@
          ierr = 0
          call star_ptr(id, s, ierr)
          if (ierr /= 0) return
-         
+
          how_many_extra_history_columns = 16
          select case(evol_phase)
          case(5)
@@ -371,15 +371,15 @@
          ! note: do NOT add the extras names to history_columns.list
          ! the history_columns.list is only for the built-in history column options.
          ! it must not include the new column names you are adding here.
-         
-         
+
+
          !! GYRE stuff
          do k = 1, 10
-            write (names(k),    '(A,I0)') 'nu_radial_', k-1 
-           ! write (names(k+50), '(A,I0)') 'nu_dipole_', k 
+            write (names(k),    '(A,I0)') 'nu_radial_', k-1
+           ! write (names(k+50), '(A,I0)') 'nu_dipole_', k
         end do
-       
-        write( names(11),  '(A,I0)') 'gamma1_top' 
+
+        write( names(11),  '(A,I0)') 'gamma1_top'
         vals(11) = s% gamma1(s% nz)
         write( names(12),  '(A,I0)') 'gamma1_bottom'
         vals(12) = s% gamma1(1)  !! MESA index 1 is the surface cell and nz the centre, so this column holds the surface value despite its name
@@ -390,15 +390,15 @@
         ! end do
          !! remove dipoles; not necessary and causes crash on the RGB
          if (s%x_logical_ctrl(1)) then
-            ! save the frequencies of the radial and dipole modes 
-          
+            ! save the frequencies of the radial and dipole modes
+
            !! ensure that GYRE is being run at every timestep
            if (.NOT. gyre_has_run) then
               write(*,*) 'calling run_gyre'
                call run_gyre(id, ierr)
            endif
 
-            ! save the frequencies of the radial (not dipole) modes 
+            ! save the frequencies of the radial (not dipole) modes
             do k = 1, 10
             !    vals(k)    = frequencies(1, k)     ! frequencies for l=1 only (?) -- so this was a normalized frequency in uHz for Earl's minilab3
             !   vals(k)    = freq(k)          ! the real part of the frequency -- in general it's a complex number
@@ -406,14 +406,14 @@
             end do
 
          else
-            ! write out zeros for the 2*50 columns 
+            ! write out zeros for the 2*50 columns
             do k = 1, 10 !100
                 vals(k) = -99
             end do
 
          endif
 
-         
+
 
          call calc_alpha_mlt_max(s,alpha_mlt_max)
 
@@ -606,7 +606,7 @@
 
       ! returns either keep_going or terminate.
       ! note: cannot request retry; extras_check_model can do that.
-      
+
       integer function extras_finish_step(id)
          integer, intent(in) :: id
          integer :: ierr, id_c12, id_c13, id_c14, id_o16, id_o17, id_o18
@@ -624,7 +624,7 @@
          call star_ptr(id, s, ierr)
          if (ierr /= 0) return
          extras_finish_step = keep_going
-         
+
          do_termination = .false.
          do_termination_code_str = ''
 
@@ -682,7 +682,7 @@
          ! see extras_check_model for information about custom termination codes
          ! by default, indicate where (in the code) MESA terminated
         !  if (extras_finish_step == terminate) s% termination_code = t_extras_finish_step
-        
+
         ! ----------------------------------------------
          ! ADAPTIVE OPACITY TABLE GENERATION GATEWAY
          ! ---------------------------------------------
@@ -693,62 +693,62 @@
             id_o16 = get_nuclide_index('o16')
             id_o17 = get_nuclide_index('o17')
             id_o18 = get_nuclide_index('o18')
-            
+
             idx_c12 = 0; idx_c13 = 0; idx_c14 = 0
             idx_o16 = 0; idx_o17 = 0; idx_o18 = 0
-            
+
             if (id_c12 > 0) idx_c12 = s% net_iso(id_c12)
             if (id_c13 > 0) idx_c13 = s% net_iso(id_c13)
             if (id_c14 > 0) idx_c14 = s% net_iso(id_c14)
             if (id_o16 > 0) idx_o16 = s% net_iso(id_o16)
             if (id_o17 > 0) idx_o17 = s% net_iso(id_o17)
             if (id_o18 > 0) idx_o18 = s% net_iso(id_o18)
-            
+
             surf_c = 0.0d0
             if (idx_c12 > 0) surf_c = surf_c + (s% xa(idx_c12, 1) / 12.0d0)
             if (idx_c13 > 0) surf_c = surf_c + (s% xa(idx_c13, 1) / 13.0d0)
             if (idx_c14 > 0) surf_c = surf_c + (s% xa(idx_c14, 1) / 14.0d0)
-            
+
             surf_o = 0.0d0
             if (idx_o16 > 0) surf_o = surf_o + (s% xa(idx_o16, 1) / 16.0d0)
             if (idx_o17 > 0) surf_o = surf_o + (s% xa(idx_o17, 1) / 17.0d0)
             if (idx_o18 > 0) surf_o = surf_o + (s% xa(idx_o18, 1) / 18.0d0)
-            
+
             if (surf_o > 0.0d0) then
                current_co = surf_c / surf_o
             else
                current_co = 0.0d0
             endif
-            
+
             history_pointer = mod(history_pointer, stability_window_size) + 1
             co_history(history_pointer) = current_co
             model_history(history_pointer) = s% model_number
             age_history(history_pointer) = s% star_age
-            
+
             if (models_in_buffer < stability_window_size) then
                models_in_buffer = models_in_buffer + 1
             endif
-            
+
             if (models_in_buffer >= stability_window_size) then
                co_min = MINVAL(co_history)
                co_max = MAXVAL(co_history)
                co_mean = SUM(co_history) / real(stability_window_size, dp)
-               
+
                is_stable = ((co_max - co_min) < 0.005d0)
-              
+
                fractional_change = (co_mean - last_compiled_co) / abs(last_compiled_co)
                should_trigger = (fractional_change > relative_threshold)
-          
-               
-               
+
+
+
                if (is_stable .and. should_trigger) then
-               
+
                   oldest_ptr = mod(history_pointer, stability_window_size) + 1
                   rollback_target_model = model_history(oldest_ptr)
 
                   logged_model_num = rollback_target_model
                   logged_star_age = age_history(oldest_ptr)
-                  
+
                   write(*,*) ' '
                   write(*,*) '==================================================='
                   write(*,*) 'STABLE C/O STATE DETECTED ACROSS WINDOW.'
@@ -757,41 +757,41 @@
                   write(*,*) 'Rolling back by models: ', stability_window_size
                   write(*,*) 'Re-synthesizing low-T opacity grids...'
                   write(*,*) '==================================================='
-                  
+
                   open(newunit=unit_log, file='LOGS/opacity_trigger_log.txt', position='append', status='old', iostat=ios)
                   if (ios /= 0) then
                      open(newunit=unit_log, file='LOGS/opacity_trigger_log.txt', status='replace', action='write')
                   endif
-                  
+
                   write(unit_log, '(I10, 1x, E24.16, 1x, F8.4, 1x, F8.4)') &
                      logged_model_num, logged_star_age, last_compiled_co, co_mean
                   close(unit_log)
-                  
+
                   call write_surface_abundance(id, ierr)
-                  
+
                   if (ierr == 0) then
                      last_compiled_co = co_mean
                      co_history(:) = co_mean
-                     
+
                      open(newunit=unit_flag, file='LOGS/opacity_trigger_active.flag', status='replace', action='write')
                         write(unit_flag, *) 'TRIGGERED'
                      close(unit_flag)
-                     
+
                      s% termination_code = t_xtra1
                      termination_code_str(t_xtra1) = 'OPACITY_REBUILD_TRIGGERED'
                      extras_finish_step = terminate
-                     
+
                   else
                      write(*,*) 'WARNING: Opacity code execution failed!'
                   endif
                endif
             endif
          endif
-         
+
          if (extras_finish_step == terminate .and. s% termination_code == 0) then
-            s% termination_code = t_extras_finish_step      
+            s% termination_code = t_extras_finish_step
          end if
-         
+
       end function extras_finish_step
 
 
@@ -803,4 +803,4 @@
          call star_ptr(id, s, ierr)
          if (ierr /= 0) return
       end subroutine extras_after_evolve
-      
+
