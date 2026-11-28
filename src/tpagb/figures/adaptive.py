@@ -11,23 +11,27 @@ from tpagb.plotting import case_title, grid_map, kinds_legend, save, save_table
 
 
 def fig13_rebuilds():
-	"""Surface C/O against time with the table rebuilds marked, case models."""
+	"""Surface C/O against stellar mass with the table rebuilds marked, case models. The mass
+	falls during the TP-AGB, so the axis runs from high to low mass. Mass puts the three runs
+	on the same footing; time since the start of each run's own TP-AGB history file shifted
+	them against each other by up to 0.2 Myr."""
 	fig, axes = plt.subplots(1, len(CASES), figsize=(9, 3.9))
 	for ax, (m, z) in zip(axes, CASES):
-		start = None
+		ad = None
 		for k in cfg.KINDS:
 			d = read_history(m, z, k)
 			if d is None:
 				continue
-			ax.plot(d.t_myr, d.co, color=COLOR[k], lw=0.9)
+			ax.plot(d.star_mass, d.co, color=COLOR[k], lw=0.9)
 			if k == 'otf-atop':
-				start = d.star_age.iloc[0]
+				ad = d
 		trig = read_triggers(m, z)
-		if trig is not None and start is not None:
-			for age in trig.age:
-				ax.axvline((age - start) / 1e6, **REF)
+		if trig is not None and ad is not None:
+			for age in trig.age:                  # stellar mass of the adaptive run at the rebuild
+				ax.axvline(np.interp(age, ad.star_age, ad.star_mass), **REF)
 		ax.axhline(1, **CO_LINE)
-		ax.set_xlabel('Time since the start of the TP-AGB (Myr)')
+		ax.invert_xaxis()
+		ax.set_xlabel(r'Stellar mass ($M_\odot$)')
 		ax.set_title(case_title(m, z) + ('' if trig is None else f', {len(trig)} rebuilds'))
 	axes[0].set_ylabel('Surface C/O')
 	fig.tight_layout()
@@ -46,7 +50,8 @@ def fig14_rebuild_count_map(s):
 def fig61_table_lag():
 	"""Surface C/O of the adaptive run and the C/O of the tables it is using, against time, and
 	how far the surface is ahead of the tables (percent). The gap opens during each dredge-up
-	and closes at the next rebuild, once the surface has settled."""
+	and closes at the next rebuild, once the surface has settled. Against stellar mass, which
+	falls during the TP-AGB, so the axis runs from high to low mass."""
 	fig, axes = plt.subplots(2, len(CASES), figsize=(10, 6.2), sharex='col',
 							 gridspec_kw={'height_ratios': [2, 1.2]}, squeeze=False)
 	for col, (m, z) in enumerate(CASES):
@@ -55,15 +60,16 @@ def fig61_table_lag():
 			continue
 		tab = table_co(d, trig)
 		lag = 100 * (d.co.values / tab - 1)
-		axes[0, col].plot(d.t_myr, d.co, color=COLOR['otf-atop'], label='Surface C/O')
-		axes[0, col].plot(d.t_myr, tab, color='0.35', drawstyle='steps-post', label='C/O of the tables in use')
+		axes[0, col].plot(d.star_mass, d.co, color=COLOR['otf-atop'], label='Surface C/O')
+		axes[0, col].plot(d.star_mass, tab, color='0.35', drawstyle='steps-post', label='C/O of the tables in use')
 		axes[0, col].axhline(1, **CO_LINE)
-		axes[1, col].plot(d.t_myr, lag, color=COLOR['otf-atop'])
+		axes[1, col].plot(d.star_mass, lag, color=COLOR['otf-atop'])
 		axes[1, col].axhline(2, **REF)
 		axes[1, col].text(0.01, 2, ' rebuild threshold, 2%', transform=axes[1, col].get_yaxis_transform(),
 						  va='bottom', fontsize=7.5, color='0.35')
 		axes[0, col].set_title(case_title(m, z) + f', {len(trig)} builds')
-		axes[1, col].set_xlabel('Time since the start of the TP-AGB (Myr)')
+		axes[1, col].set_xlabel(r'Stellar mass ($M_\odot$)')
+		axes[1, col].invert_xaxis()           # shared with the panel above
 		dt = np.diff(d.t_myr.values, prepend=d.t_myr.values[0])
 		w = dt > 0
 		print(f'  fig61 m{m} z{z}: surface ahead of the tables by > 2% for '
