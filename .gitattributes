@@ -1,0 +1,2 @@
+# MESA include files are Fortran; GitHub otherwise guesses another language
+*.inc linguist-language=Fortran
