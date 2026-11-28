@@ -369,6 +369,8 @@ end subroutine vassilliadis_wood_wind
 
 
 
+! Effective 13C pocket mass and width, with the definition of Cristallo et al. (2011). Switched off in this grid
+! (the condition on the initial mass is never met), because the 13C pocket is not studied here.
 subroutine calc_c13_pocket_mass(s,c13_eff_pocket,c13_pocket_width)
    use chem_def, only: ih1, ic13, in14
    real(dp), intent(out) :: c13_pocket_width, c13_eff_pocket

@@ -34,6 +34,7 @@ subroutine calc_min_beta(s,min_beta)
    end do
 end subroutine calc_min_beta
 
+! Largest mixing length parameter alpha_MLT over all cells of the model.
 subroutine calc_alpha_mlt_max(s,alpha_mlt_max)
    real(dp),intent(out) :: alpha_mlt_max
    integer :: i

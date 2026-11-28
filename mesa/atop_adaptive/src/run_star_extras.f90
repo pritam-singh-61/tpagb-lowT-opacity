@@ -113,6 +113,8 @@
 
       contains
 
+         ! GYRE calls this for every mode it finds. It keeps the frequency (Hz) of the radial modes with n_p from 1 to 10,
+         ! and the radial displacement eigenfunction of the radial order set in x_integer_ctrl(1).
          subroutine process_mode (md, ipar, rpar, retcode)
 
 
@@ -175,6 +177,8 @@
          end subroutine process_mode
       end subroutine run_gyre
      
+      ! Writes the surface composition and the initial and surface metallicity to src/surface_composition.txt,
+      ! which update-opacities reads to build the next set of tables.
       subroutine write_surface_abundance(id, ierr)
          integer, intent(in) :: id
          integer, intent(out) :: ierr

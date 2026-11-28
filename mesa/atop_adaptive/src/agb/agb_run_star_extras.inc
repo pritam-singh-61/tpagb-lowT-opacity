@@ -80,6 +80,8 @@
       end subroutine extras_controls
 
 
+      ! Runs at the start or restart of a run. Sets up the C/O bookkeeping of the adaptive opacities (last_compiled_co.txt and the
+      ! C/O window), puts back the TP-AGB controls after a restart, and initialises GYRE with its constants and arrays.
       subroutine extras_startup(id, restart, ierr)
          integer, intent(in) :: id
          logical, intent(in) :: restart
@@ -198,6 +200,8 @@
       end subroutine extras_startup
 
 
+      ! Runs at the start of every step. Clears the GYRE results of the previous step, cuts the timestep to 10 years
+      ! while the model is inside the observed Teff and L box, and eases the controls at He ignition and C burning.
       integer function extras_start_step(id)
          integer, intent(in) :: id
          integer :: ierr
@@ -337,6 +341,7 @@
       end function extras_check_model
 
 
+      ! Number of extra columns written to history.data.
       integer function how_many_extra_history_columns(id)
          integer, intent(in) :: id
          integer :: ierr
@@ -354,6 +359,7 @@
       end function how_many_extra_history_columns
 
 
+      ! Names and values of the extra history.data columns.
       subroutine data_for_extra_history_columns(id, n, names, vals, ierr)
          integer, intent(in) :: id, n
          character (len=maxlen_history_column_name) :: names(n)
@@ -489,6 +495,7 @@
       end subroutine data_for_extra_history_columns
 
 
+      ! Number of extra columns written to the profiles.
       integer function how_many_extra_profile_columns(id)
          integer, intent(in) :: id
          integer :: ierr
@@ -500,6 +507,7 @@
       end function how_many_extra_profile_columns
 
 
+      ! Names and values of the extra profile columns.
       subroutine data_for_extra_profile_columns(id, n, nz, names, vals, ierr)
          integer, intent(in) :: id, n, nz
          character (len=maxlen_profile_column_name) :: names(n)
@@ -546,6 +554,7 @@
       end subroutine data_for_extra_profile_columns
 
 
+      ! Number of extra items in the history.data header.
       integer function how_many_extra_history_header_items(id)
          integer, intent(in) :: id
          integer :: ierr
@@ -557,6 +566,7 @@
       end function how_many_extra_history_header_items
 
 
+      ! Names and values of the extra history.data header items.
       subroutine data_for_extra_history_header_items(id, n, names, vals, ierr)
          integer, intent(in) :: id, n
          character (len=maxlen_history_column_name) :: names(n)
@@ -575,6 +585,7 @@
       end subroutine data_for_extra_history_header_items
 
 
+      ! Number of extra items in the profile headers.
       integer function how_many_extra_profile_header_items(id)
          integer, intent(in) :: id
          integer :: ierr
@@ -586,6 +597,7 @@
       end function how_many_extra_profile_header_items
 
 
+      ! Names and values of the extra profile header items.
       subroutine data_for_extra_profile_header_items(id, n, names, vals, ierr)
          integer, intent(in) :: id, n
          character (len=maxlen_profile_column_name) :: names(n)
@@ -795,6 +807,7 @@
       end function extras_finish_step
 
 
+      ! Called when the run ends. Nothing is done here.
       subroutine extras_after_evolve(id, ierr)
          integer, intent(in) :: id
          integer, intent(out) :: ierr
