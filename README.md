@@ -16,7 +16,7 @@ During the thermally pulsing AGB (TP-AGB), each third dredge-up mixes carbon int
 | AtOP (static) | tables from our group's AtOP code, scaled GS98 |
 | AtOP (adaptive) | AtOP tables rebuilt during the run for the current surface composition |
 
-In the adaptive runs, `run_star_extras` keeps the surface C/O of the last 200 models. When the C/O has settled (it varies by less than 0.005 over the 200 models) and its mean is more than 2 percent above the C/O of the tables in use, the surface composition is written out, a new set of 155 tables (10 X values by 16 Z values) is built for it and installed, and MESA restarts from the photo at the first model of the 200. Over the grid this made 1,010 rebuilds after the first build of each run. The rebuild machinery is in [mesa-adaptive-opacity](https://github.com/pritam-singh-61/mesa-adaptive-opacity). GYRE runs during the TP-AGB for the fundamental mode (P0) and first overtone (P1).
+In the adaptive runs, `run_star_extras` keeps the surface C/O of the last 200 models. When the C/O has settled (it varies by less than 0.005 over the 200 models) and its mean is more than 2 percent above the C/O of the tables in use, the surface composition is written out, a new set of 155 tables (10 X values by 16 Z values) is built for it and installed, and MESA restarts from the photo at the first model of the 200. Over the grid this made 1,010 rebuilds after the first build of each run. The rebuild code is in a separate repository, [mesa-adaptive-opacity](https://github.com/pritam-singh-61/mesa-adaptive-opacity), which the adaptive runs need (see "Rerunning the models"). GYRE runs during the TP-AGB for the fundamental mode (P0) and first overtone (P1).
 
 ## What is compared
 
@@ -80,7 +80,14 @@ The model output is not in this repository. The figure code reads it from a `dat
 
 ## Rerunning the models
 
-`mesa/` holds the three MESA work folders as templates, and `grid/make_grid.py` makes one folder per grid point and treatment from them. They need MESA r24.08.1 with its SDK. The adaptive runs start from the TP-AGB starting model of the static run of the same grid point, and need [mesa-adaptive-opacity](https://github.com/pritam-singh-61/mesa-adaptive-opacity) and an opacity code that builds tables for a given composition (`adaptive_opacity.yaml` says which). AtOP itself is not distributed.
+`mesa/` holds the three MESA work folders as templates, and `grid/make_grid.py` makes one folder per grid point and treatment from them. They need MESA r24.08.1 with its SDK. The adaptive runs start from the TP-AGB starting model of the static run of the same grid point, so run the static AtOP folder first.
+
+The F05 and static AtOP folders run on their own. The adaptive folder (`mesa/atop_adaptive`) needs two things that are not in this repository:
+
+1. The rebuild code, in the separate repository [mesa-adaptive-opacity](https://github.com/pritam-singh-61/mesa-adaptive-opacity). Install it with `pip install git+https://github.com/pritam-singh-61/mesa-adaptive-opacity`. It provides the command `update-opacities`, which the `rn` and `re` scripts of `mesa/atop_adaptive` call when `run_star_extras` has asked for new tables. That repository also describes the files the work folder must contain.
+2. A program that makes a full set of low-temperature tables (MESA `lowT_*.data` format) for a given composition. I used AtOP, which is not distributed. `mesa/atop_adaptive/adaptive_opacity.yaml` holds the command that runs it, and the command in the file is a placeholder to replace with your own.
+
+The figures and tables of the thesis (`tpagb-figures`, `tpagb-summary`) need neither of the two.
 
 ## Layout
 

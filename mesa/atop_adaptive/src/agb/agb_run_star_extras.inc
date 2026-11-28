@@ -382,7 +382,7 @@
         write( names(11),  '(A,I0)') 'gamma1_top'
         vals(11) = s% gamma1(s% nz)
         write( names(12),  '(A,I0)') 'gamma1_bottom'
-        vals(12) = s% gamma1(1)  !! MESA index 1 is the surface cell and nz the centre, so this column holds the surface value despite its name
+        vals(12) = s% gamma1(1)  !! gamma1 of the surface cell (MESA index 1)
         !write(*,*) 'gamma1_top, gamma1_bottom', s% gamma1(s% nz), s% gamma1(1)
 
          ! do k = 51, 100

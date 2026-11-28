@@ -37,7 +37,7 @@
 
 &scan
     grid_type = 'INVERSE' !'LINEAR'
-    freq_min = 0.01 !0.2 ! scan range in dimensionless frequency, adjusted for evolved stars
+    freq_min = 0.01 !0.2 ! lower end of the frequency scan, in dimensionless units
     freq_max = 10 ! was 1
     n_freq = 1000
     freq_units = 'ACOUSTIC_CUTOFF'
